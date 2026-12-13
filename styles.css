@@ -1,0 +1,52 @@
+/* Juejin for Obsidian - MIT */
+
+.juejin-sync-modal .juejin-issues {
+  margin: 0 0 1em;
+  padding: 0;
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.juejin-sync-modal .juejin-issues li {
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.juejin-sync-modal .juejin-issues li.is-error {
+  background: var(--background-modifier-error);
+  color: var(--text-error);
+}
+
+.juejin-sync-modal .juejin-issues li.is-warn {
+  background: var(--background-modifier-warning, rgba(255, 200, 0, 0.12));
+}
+
+.juejin-sync-modal .juejin-issues li.is-info {
+  background: var(--background-secondary);
+  color: var(--text-muted);
+}
+
+.juejin-sync-modal .juejin-counter {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.juejin-sync-modal .juejin-counter.is-bad {
+  color: var(--text-error);
+}
+
+.juejin-sync-modal .juejin-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 1.2em;
+}
+
+.juejin-sync-modal .juejin-ok {
+  color: var(--text-success, #2e7d32);
+}
