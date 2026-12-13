@@ -41,7 +41,7 @@ export class SyncModal extends Modal {
     let titleInput: HTMLInputElement | null = null;
     new Setting(contentEl).setName("标题").addText((text: TextComponent) => {
       text.setValue(this.titleValue).onChange((value) => (this.titleValue = value));
-      text.inputEl.style.width = "100%";
+      text.inputEl.addClass("juejin-w-full");
       titleInput = text.inputEl;
     });
 
@@ -50,7 +50,7 @@ export class SyncModal extends Modal {
       .setDesc(`掘金要求 ${this.plugin.settings.briefMin}–${this.plugin.settings.briefMax} 字`)
       .addTextArea((area: TextAreaComponent) => {
         area.inputEl.rows = 3;
-        area.inputEl.style.width = "100%";
+        area.inputEl.addClass("juejin-w-full");
         area.setValue(this.briefValue).onChange((value) => {
           this.briefValue = value;
           this.updateCounter();
@@ -83,7 +83,7 @@ export class SyncModal extends Modal {
       .setName("标签")
       .setDesc("最多 2 个，逗号分隔；必须是掘金已有标签")
       .addText((text) => {
-        text.inputEl.style.width = "100%";
+        text.inputEl.addClass("juejin-w-full");
         text.setValue(this.tagsValue).onChange((value) => (this.tagsValue = value));
       });
 
@@ -101,7 +101,7 @@ export class SyncModal extends Modal {
 
     const confirm = footer.createEl("button", { text: this.draft.draftId ? "更新草稿" : "创建草稿", cls: "mod-cta" });
     confirm.addEventListener("click", () => {
-      void this.submit(confirm as HTMLButtonElement);
+      void this.submit(confirm);
     });
 
     if (hasErrors(this.draft.issues)) {

@@ -1,7 +1,7 @@
 {
   "id": "juejin",
   "name": "Juejin",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.7.2",
   "description": "把笔记同步到掘金草稿箱：Markdown 方言转换、发布前预检、本地图片自动上传。发布仍由你手动完成.",
   "author": "yujin",

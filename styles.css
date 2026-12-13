@@ -50,3 +50,7 @@
 .juejin-sync-modal .juejin-ok {
   color: var(--text-success, #2e7d32);
 }
+
+.juejin-w-full {
+  width: 100%;
+}

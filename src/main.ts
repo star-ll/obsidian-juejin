@@ -28,25 +28,25 @@ export default class JuejinPlugin extends Plugin {
     });
 
     this.addCommand({
-      id: "sync-to-juejin-draft",
+      id: "sync-draft",
       name: "同步当前笔记到掘金草稿",
       callback: () => void this.syncActiveNote(),
     });
 
     this.addCommand({
-      id: "login-juejin",
+      id: "login",
       name: "登录掘金（扫码）",
       callback: () => void this.login(),
     });
 
     this.addCommand({
-      id: "check-juejin-login",
+      id: "check-login",
       name: "检查掘金登录状态",
       callback: () => void this.checkLogin(),
     });
 
     this.addCommand({
-      id: "refresh-juejin-catalog",
+      id: "refresh-catalog",
       name: "刷新掘金分类/标签缓存",
       callback: () => void this.refreshCatalog(),
     });

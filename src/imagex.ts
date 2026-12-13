@@ -19,6 +19,10 @@ export const MAX_IMAGE_MB = 5;
 const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024;
 const ALLOWED_EXT = ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"];
 
+function asText(value: unknown): string {
+  return typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
+}
+
 const MD_IMAGE_RE = /(!\[[^\]\n]*\]\(\s*)([^)\s]+)((?:\s+"[^"]*")?\s*\))/g;
 
 export function scanImages(markdown: string): ImageRef[] {
@@ -201,7 +205,7 @@ async function callImagex(
 function imagexError(payload: Record<string, unknown>): string {
   const meta = (payload.ResponseMetadata ?? {}) as Record<string, unknown>;
   const error = (meta.Error ?? {}) as Record<string, unknown>;
-  return error.Code ? `${String(error.Code)} ${String(error.Message ?? "")}`.trim() : "";
+  return asText(error.Code) ? `${asText(error.Code)} ${asText(error.Message)}`.trim() : "";
 }
 
 function succeeded(payload: Record<string, unknown>): boolean {
@@ -236,7 +240,7 @@ export async function uploadOneImage(data: ArrayBuffer, filename: string, cookie
     headers: uaHeaders,
   });
   if (grant.err_no !== 0) {
-    throw new Error(`gen_token 失败：err_no=${String(grant.err_no)} ${String(grant.err_msg ?? "")}`);
+    throw new Error(`gen_token 失败：err_no=${asText(grant.err_no)} ${asText(grant.err_msg)}`);
   }
   const token = ((grant.data as Record<string, unknown>)?.token ?? {}) as unknown as ImagexToken;
   if (!token.AccessKeyId || !token.SecretAccessKey || !token.SessionToken) {
@@ -249,7 +253,7 @@ export async function uploadOneImage(data: ArrayBuffer, filename: string, cookie
   const stores = (address.StoreInfos ?? []) as Array<{ StoreUri: string; Auth: string }>;
   if (!stores.length) throw new Error(`ApplyImageUpload 响应异常：${JSON.stringify(apply).slice(0, 200)}`);
   const store = stores[0];
-  const sessionKey = String(address.SessionKey ?? "");
+  const sessionKey = asText(address.SessionKey);
 
   // ③ 直传文件体
   let uploadHost = UPLOAD_HOST_FALLBACK;
@@ -261,7 +265,7 @@ export async function uploadOneImage(data: ArrayBuffer, filename: string, cookie
   }
   const buf = Buffer.from(data);
   const crc = crc32Hex(buf);
-  const safeName = filename.replace(/[^\w.\-]/g, "_");
+  const safeName = filename.replace(/[^\w.-]/g, "_");
   const uploadRes = await requestUrl({
     url: `https://${uploadHost}/${store.StoreUri}`,
     method: "POST",
@@ -287,7 +291,7 @@ export async function uploadOneImage(data: ArrayBuffer, filename: string, cookie
     { method: "GET", headers: uaHeaders }
   );
   if (img.err_no !== 0) throw new Error(`get_img_url 失败：err_no=${String(img.err_no)}`);
-  const mainUrl = String((img.data as Record<string, unknown>)?.main_url ?? "");
+  const mainUrl = asText((img.data as Record<string, unknown>)?.main_url);
   if (!mainUrl) throw new Error("get_img_url 没有返回 main_url");
   return mainUrl;
 }
@@ -331,7 +335,7 @@ export async function uploadImages(
     const alt = /^!\[([^\]]*)\]/.exec(ref.raw)?.[1] ?? "";
     out = out.split(ref.raw).join(`![${alt}](${url})`);
     uploaded += 1;
-    await new Promise((r) => setTimeout(r, 300)); // 防频控
+    await new Promise((r) => window.setTimeout(r, 300)); // 防频控
   }
 
   onProgress?.(refs.length, refs.length);

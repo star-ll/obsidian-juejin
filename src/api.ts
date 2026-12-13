@@ -4,6 +4,10 @@ import { Category, Tag } from "./types";
 const API_BASE = "https://api.juejin.cn";
 const AID = "2608";
 
+function asText(value: unknown): string {
+  return typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
+}
+
 export const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
@@ -126,8 +130,8 @@ export class JuejinClient {
     }
     return (res.data ?? [])
       .map((c) => ({
-        id: String(c.category_id ?? c.id ?? ""),
-        name: String(c.category_name ?? c.name ?? ""),
+        id: asText(c.category_id) || asText(c.id),
+        name: asText(c.category_name) || asText(c.name),
       }))
       .filter((c) => c.id && c.name);
   }
@@ -144,13 +148,13 @@ export class JuejinClient {
       if (!list.length) break;
       for (const item of list) {
         const tag = (item.tag ?? {}) as Record<string, unknown>;
-        const id = String(item.tag_id ?? tag.tag_id ?? item.id ?? "");
-        const name = String(tag.tag_name ?? item.tag_name ?? item.name ?? "");
+        const id = asText(item.tag_id) || asText(tag.tag_id) || asText(item.id);
+        const name = asText(tag.tag_name) || asText(item.tag_name) || asText(item.name);
         if (id && name && !seen.has(id)) seen.set(id, { id, name });
       }
       onPage?.(seen.size);
       if (list.length < 100) break;
-      await new Promise((resolve) => setTimeout(resolve, 250)); // 翻页防频控
+      await new Promise((resolve) => window.setTimeout(resolve, 250)); // 翻页防频控
     }
     return [...seen.values()];
   }

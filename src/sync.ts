@@ -198,7 +198,7 @@ export async function runSync(
   }
 
   const url = `https://juejin.cn/editor/drafts/${id}`;
-  await app.fileManager.processFrontMatter(draft.file, (fm) => {
+  await app.fileManager.processFrontMatter(draft.file, (fm: Record<string, unknown>) => {
     fm.juejin_draft_id = id;
     fm.juejin_draft_url = url;
     fm.juejin_synced = new Date().toISOString();

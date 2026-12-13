@@ -13,9 +13,7 @@ export class JuejinSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "Juejin 设置" });
-
-    containerEl.createEl("h3", { text: "账号" });
+    new Setting(containerEl).setName("账号").setHeading();
 
     new Setting(containerEl)
       .setName("掘金账号")
@@ -62,7 +60,7 @@ export class JuejinSettingTab extends PluginSettingTab {
       );
 
     const manual = containerEl.createEl("details");
-    manual.createEl("summary", { text: "手动粘贴 Cookie（备用）" });
+    manual.createEl("summary", { text: "手动粘贴 cookie（备用）" });
     manual.createEl("p", {
       text: "扫码登录失败时用：F12 → Network → 任一 api.juejin.cn 请求 → 复制请求头里的整条 Cookie。Cookie 存在本机插件数据里，等同于登录凭证。",
       cls: "setting-item-description",
@@ -73,8 +71,8 @@ export class JuejinSettingTab extends PluginSettingTab {
       .setDesc("建议整条粘贴，不要手挑字段")
       .addTextArea((text) => {
         text.inputEl.rows = 5;
-        text.inputEl.style.width = "100%";
-        text.setPlaceholder("sessionid=...; sessionid_ss=...; n_mh=...; ...");
+        text.inputEl.addClass("juejin-w-full");
+        text.setPlaceholder("粘贴浏览器请求头里的整条 cookie");
         text.setValue(this.plugin.settings.cookie).onChange(async (value) => {
           this.plugin.settings.cookie = value.trim();
           this.plugin.settings.account = "";
@@ -83,7 +81,7 @@ export class JuejinSettingTab extends PluginSettingTab {
       });
 
     new Setting(manual)
-      .setName("设备 uuid（可选）")
+      .setName("设备 UUID（可选）")
       .setDesc("一般不用填；如果同步时报「请求路由不存在」，再填 19 位设备号")
       .addText((text) =>
         text
@@ -95,7 +93,7 @@ export class JuejinSettingTab extends PluginSettingTab {
           })
       );
 
-    containerEl.createEl("h3", { text: "默认值" });
+    new Setting(containerEl).setName("默认值").setHeading();
 
     new Setting(containerEl)
       .setName("默认分类")
@@ -123,11 +121,11 @@ export class JuejinSettingTab extends PluginSettingTab {
           })
       );
 
-    containerEl.createEl("h3", { text: "同步" });
+    new Setting(containerEl).setName("同步").setHeading();
 
     new Setting(containerEl)
       .setName("自动上传本地图片")
-      .setDesc("走掘金图床（字节 ImageX），单张上限 5MB；关掉后含图的笔记会被预检拦住")
+      .setDesc("走掘金图床；关掉后，含图的笔记会被预检拦住")
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.uploadImages).onChange(async (value) => {
           this.plugin.settings.uploadImages = value;
@@ -145,7 +143,7 @@ export class JuejinSettingTab extends PluginSettingTab {
         })
       );
 
-    containerEl.createEl("h3", { text: "缓存" });
+    new Setting(containerEl).setName("缓存").setHeading();
 
     new Setting(containerEl)
       .setName("分类 / 标签缓存")
