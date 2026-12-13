@@ -6,6 +6,7 @@ import { JuejinSettingTab } from "./settings";
 import { SyncModal } from "./ui/sync-modal";
 import { loginJuejin, LoginResult } from "./login";
 import { confirmLogin } from "./ui/login-prompt";
+import { decryptCookie, encryptCookie } from "./secure";
 
 const CATALOG_TTL = 24 * 60 * 60 * 1000;
 
@@ -13,9 +14,12 @@ export default class JuejinPlugin extends Plugin {
   settings: JuejinSettings = { ...DEFAULT_SETTINGS };
   catalog: Catalog | null = null;
   private catalogPromise: Promise<Catalog> | null = null;
+  private hadEncryptedCookie = false;
 
   async onload(): Promise<void> {
     await this.loadSettings();
+    // 旧版本把 cookie 存在 data.json 里，升级后顺手迁移成系统钥匙串加密
+    if (this.settings.cookie && !this.hadEncryptedCookie) await this.saveSettings();
 
     this.addSettingTab(new JuejinSettingTab(this.app, this));
 
@@ -49,11 +53,23 @@ export default class JuejinPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const raw = (await this.loadData()) as Record<string, unknown> | null;
+    const { cookieEnc, ...rest } = raw ?? {};
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, rest);
+    if (typeof cookieEnc === "string") {
+      this.hadEncryptedCookie = true;
+      this.settings.cookie = decryptCookie(cookieEnc) ?? "";
+    }
   }
 
   async saveSettings(): Promise<void> {
-    await this.saveData(this.settings);
+    const encrypted = encryptCookie(this.settings.cookie);
+    const payload: Record<string, unknown> = {
+      ...this.settings,
+      cookie: encrypted ? "" : this.settings.cookie,
+    };
+    if (encrypted) payload.cookieEnc = encrypted;
+    await this.saveData(payload);
   }
 
   client(): JuejinClient {
